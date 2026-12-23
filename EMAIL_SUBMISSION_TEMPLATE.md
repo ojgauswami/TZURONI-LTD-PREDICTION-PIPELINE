@@ -5,9 +5,9 @@ Hi Gilad,
 Please find my submission for the TZURONI LTD. / CrowdWisdomTrading AI Agent Developer internship assignment.
 
 ### Links
-- **GitHub Repository:** https://github.com/<your-username>/<your-repo>
-- **Live Streamlit Demo:** https://your-app-name.streamlit.app
-- **Static HTML Report (GitHub Pages):** https://<your-username>.github.io/<your-repo>/report.html
+- **GitHub Repository:** https://github.com/ojgauswami/TZURONI-LTD-PREDICTION-PIPELINE
+- **Live Streamlit Demo:** https://<your-streamlit-app>.streamlit.app
+- **Static HTML Report (GitHub Pages):** https://ojgauswami.github.io/TZURONI-LTD-PREDICTION-PIPELINE/report.html
 
 ### Free-Tier API Tokens (for Live Refresh Verification)
 The live Streamlit app defaults to committed snapshot artifacts in `data/snapshots/` so it loads immediately. To test a live refresh in the Streamlit sidebar (or via `.env`), you can use these free-tier tokens:
