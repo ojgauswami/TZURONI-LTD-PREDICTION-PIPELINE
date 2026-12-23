@@ -1,0 +1,108 @@
+{
+  "generated_at_utc": "2026-12-23T10:37:49.735374+00:00",
+  "lookback_days": 10,
+  "tickers_count": 10,
+  "utc_ranges": {
+    "prices_min_utc": "2026-11-09T06:30:00+00:00",
+    "prices_max_utc": "2026-12-23T08:00:00+00:00",
+    "social_min_utc": "2026-12-23T10:36:51.466000+00:00",
+    "social_max_utc": "2026-12-23T10:37:01.552000+00:00",
+    "news_min_utc": "2026-12-13T23:50:00+00:00",
+    "news_max_utc": "2026-12-23T09:36:46+00:00"
+  },
+  "row_counts": {
+    "prices": 330,
+    "social": 5,
+    "news": 50,
+    "panel": 330,
+    "oos_test": 100
+  },
+  "ingestion": {
+    "apify": {
+      "mode": "live_apify",
+      "actors_used": {
+        "hk_telegram": "tri_angle/telegram-scraper",
+        "hk_forum": "apify/cheerio-scraper",
+        "kr_naver": "apify/cheerio-scraper",
+        "kr_telegram": "tri_angle/telegram-scraper"
+      },
+      "errors": []
+    },
+    "exa": {
+      "mode": "live_exa",
+      "errors": []
+    },
+    "prices": {
+      "mode": "yfinance_live",
+      "errors": []
+    }
+  },
+  "cutoff_audit": {
+    "social_total": 5,
+    "news_total": 50,
+    "social_dropped_after_latest_close": 5,
+    "news_dropped_after_latest_close": 3,
+    "social_shifted_to_next_bar": 0,
+    "news_shifted_to_next_bar": 16,
+    "leakage_violations_detected": 0
+  },
+  "validation_metrics": {
+    "test_samples": 100,
+    "model": {
+      "mae_price": 5621.4067,
+      "rmse_price": 16255.8255,
+      "mae_return": 0.024281,
+      "rmse_return": 0.034091,
+      "directional_accuracy": 0.55
+    },
+    "naive_baseline": {
+      "mae_price": 5162.055,
+      "rmse_price": 15455.5817,
+      "mae_return": 0.021387,
+      "rmse_return": 0.030204,
+      "directional_accuracy": 0.48
+    },
+    "per_exchange": {
+      "HKEX": {
+        "test_samples": 50,
+        "model": {
+          "mae_price": 2.4628,
+          "rmse_price": 3.9962,
+          "mae_return": 0.020619,
+          "rmse_return": 0.027734,
+          "directional_accuracy": 0.6
+        },
+        "naive_baseline": {
+          "mae_price": 2.11,
+          "rmse_price": 3.318,
+          "mae_return": 0.01757,
+          "rmse_return": 0.02277,
+          "directional_accuracy": 0.48
+        }
+      },
+      "KRX": {
+        "test_samples": 50,
+        "model": {
+          "mae_price": 11240.3506,
+          "rmse_price": 22989.2086,
+          "mae_return": 0.027944,
+          "rmse_return": 0.039437,
+          "directional_accuracy": 0.5
+        },
+        "naive_baseline": {
+          "mae_price": 10322.0,
+          "rmse_price": 21857.493,
+          "mae_return": 0.025203,
+          "rmse_return": 0.036139,
+          "directional_accuracy": 0.48
+        }
+      }
+    }
+  },
+  "reports": {
+    "report_html": "D:\\TZURONI LTDAI Agent Developmentinternship\\docs\\report.html",
+    "sentiment_chart": "D:\\TZURONI LTDAI Agent Developmentinternship\\assets\\sentiment_overview.png",
+    "disagreement_chart": "D:\\TZURONI LTDAI Agent Developmentinternship\\assets\\disagreement_and_signals.png",
+    "validation_chart": "D:\\TZURONI LTDAI Agent Developmentinternship\\assets\\n_plus_1_validation.png"
+  }
+}

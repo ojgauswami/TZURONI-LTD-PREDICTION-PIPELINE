@@ -1,0 +1,44 @@
+name: Refresh Market & Sentiment Snapshots
+
+on:
+  schedule:
+    - cron: "0 10 * * 1-5" # Weekdays at 10:00 UTC (after HKEX & KRX closes)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-snapshots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pipeline
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          APIFY_ACTOR_IDS: ${{ secrets.APIFY_ACTOR_IDS }}
+          USE_SNAPSHOT_FALLBACK: "true"
+        run: python -m src.pipeline
+
+      - name: Run test suite
+        run: pytest -q
+
+      - name: Commit updated snapshots and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots/ artifacts/run_manifest.json assets/ docs/report.html
+          git diff --staged --quiet || git commit -m "chore: refresh market & sentiment snapshots [skip ci]"
+          git push
