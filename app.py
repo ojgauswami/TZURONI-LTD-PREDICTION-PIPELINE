@@ -21,8 +21,9 @@ st.set_page_config(
 
 APPLE_CSS = """
 <style>
-  #MainMenu, footer, [data-testid="stToolbar"] { visibility: hidden; height: 0; }
-  .block-container { padding-top: 1.4rem; padding-bottom: 2.5rem; max-width: 1240px; }
+  #MainMenu, footer { visibility: hidden; height: 0; }
+  header[data-testid="stHeader"] { background: transparent !important; }
+  .block-container { padding-top: 3.2rem; padding-bottom: 2.5rem; max-width: 1240px; }
   html, body, [class*="css"] {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     font-variant-numeric: tabular-nums;
@@ -84,10 +85,10 @@ APPLE_CSS = """
     display: inline-block; background: rgba(255, 69, 58, 0.16); color: #FF453A;
     border-radius: 8px; padding: 2px 8px; font-size: 0.78rem; font-weight: 600;
   }
-  .sig-long { background: rgba(48, 209, 88, 0.15); color: #30D158; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; }
-  .sig-short { background: rgba(255, 69, 58, 0.15); color: #FF453A; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; }
-  .sig-hold { background: rgba(142, 142, 147, 0.18); color: #AEAEB2; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; }
-  .sig-warn { background: rgba(255, 159, 10, 0.18); color: #FF9F0A; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+  .sig-long { background: rgba(48, 209, 88, 0.15); color: #30D158; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; white-space: nowrap; }
+  .sig-short { background: rgba(255, 69, 58, 0.15); color: #FF453A; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; white-space: nowrap; }
+  .sig-hold { background: rgba(142, 142, 147, 0.18); color: #AEAEB2; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; white-space: nowrap; }
+  .sig-warn { background: rgba(255, 159, 10, 0.18); color: #FF9F0A; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
 
   .stock-footer {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
@@ -168,28 +169,22 @@ def _render_stock_cards(df: pd.DataFrame, panel_df: pd.DataFrame) -> None:
         sig_cls = "sig-long" if sig == "long" else "sig-short" if sig == "short" else "sig-hold"
         warn_html = "<span class='sig-warn'>Divergence</span>" if r.get("disagreement_flag") else ""
 
-        card_html = f"""
-        <div class="stock-card">
-          <div class="stock-grid">
-            <div>
-              <div class="stock-ticker">{ticker}</div>
-              <div class="stock-name">{r['asset_name']}</div>
-            </div>
-            <div style="text-align:center;">{spark_svg}</div>
-            <div style="text-align:right;">
-              <div class="stock-price">{r['current_price']:.2f}</div>
-              <span class="{chg_cls}">n+1 {pred_ret*100:+.2f}% ({pred_price:.2f})</span>
-            </div>
-          </div>
-          <div class="stock-footer">
-            <div style="display:flex; gap:6px; align-items:center;">
-              <span class="{sig_cls}">{r['position_signal']} &bull; {r['direction'].title()}</span>
-              {warn_html}
-            </div>
-            <span>Sent: <strong>{r['engagement_weighted_sentiment']:+.3f}</strong> &bull; S/R: <strong>{r['support_level']:.1f}/{r['resistance_level']:.1f}</strong></span>
-          </div>
-        </div>
-        """
+        card_html = (
+            '<div class="stock-card">'
+            '<div class="stock-grid">'
+            f'<div><div class="stock-ticker">{ticker}</div><div class="stock-name">{r["asset_name"]}</div></div>'
+            f'<div style="text-align:center;">{spark_svg}</div>'
+            f'<div style="text-align:right;"><div class="stock-price">{r["current_price"]:.2f}</div>'
+            f'<span class="{chg_cls}">n+1 {pred_ret*100:+.2f}% ({pred_price:.2f})</span></div>'
+            '</div>'
+            '<div class="stock-footer">'
+            f'<div style="display:flex; gap:6px; align-items:center;">'
+            f'<span class="{sig_cls}">{r["position_signal"]} &bull; {r["direction"].title()}</span>'
+            f'{warn_html}</div>'
+            f'<span>Sent: <strong>{r["engagement_weighted_sentiment"]:+.3f}</strong> &bull; '
+            f'S/R: <strong>{r["support_level"]:.1f}/{r["resistance_level"]:.1f}</strong></span>'
+            '</div></div>'
+        )
         with cols[idx % 2]:
             st.markdown(card_html, unsafe_allow_html=True)
 
@@ -233,15 +228,13 @@ def _render_ticker_detail(ticker: str, summary_df: pd.DataFrame, panel_df: pd.Da
                 s_cls = "chg-pos" if s_val >= 0.05 else "chg-neg" if s_val <= -0.05 else "sig-hold"
                 url = nr.get("url", "#")
                 pub = str(nr.get("published_at_utc", ""))[:16]
-                st.markdown(
-                    f"""
-                    <div class="news-card">
-                      <a class="news-title" href="{url}" target="_blank">{nr.get('title', 'News Article')}</a>
-                      <div class="news-meta">{pub} UTC &nbsp;&bull;&nbsp; <span class="{s_cls}">{s_val:+.2f}</span></div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
+                news_html = (
+                    '<div class="news-card">'
+                    f'<a class="news-title" href="{url}" target="_blank">{nr.get("title", "News Article")}</a>'
+                    f'<div class="news-meta">{pub} UTC &nbsp;&bull;&nbsp; <span class="{s_cls}">{s_val:+.2f}</span></div>'
+                    '</div>'
                 )
+                st.markdown(news_html, unsafe_allow_html=True)
 
 
 def main() -> None:
@@ -272,43 +265,36 @@ def main() -> None:
     exa_mode = ing.get("exa", {}).get("mode", "unknown")
     prices_mode = ing.get("prices", {}).get("mode", "unknown")
 
-    st.markdown(
-        f"""
-        <div class="apple-glass-header">
-          <div class="apple-title-row">
-            <div>
-              <div class="apple-title">TZURONI &middot; CrowdWisdomTrading</div>
-              <p class="apple-sub">HKEX &amp; KRX Multi-Source Sentiment &amp; Chronological n+1 Price Intelligence</p>
-            </div>
-            <div class="live-badge"><span class="live-dot"></span>UTC {manifest.get('generated_at_utc', 'N/A')[:16]}Z</div>
-          </div>
-          <div class="pill-row">
-            <span class="mac-pill">Apify: {apify_mode}</span>
-            <span class="mac-pill">Exa: {exa_mode}</span>
-            <span class="mac-pill">Prices: {prices_mode}</span>
-            <span class="mac-pill">Lookback: {manifest.get('lookback_days', 10)}d</span>
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    header_html = (
+        '<div class="apple-glass-header">'
+        '<div class="apple-title-row">'
+        '<div><div class="apple-title">TZURONI &middot; CrowdWisdomTrading</div>'
+        '<p class="apple-sub">HKEX &amp; KRX Multi-Source Sentiment &amp; Chronological n+1 Price Intelligence</p></div>'
+        f'<div class="live-badge"><span class="live-dot"></span>UTC {manifest.get("generated_at_utc", "N/A")[:16]}Z</div>'
+        '</div>'
+        '<div class="pill-row">'
+        f'<span class="mac-pill">Apify: {apify_mode}</span>'
+        f'<span class="mac-pill">Exa: {exa_mode}</span>'
+        f'<span class="mac-pill">Prices: {prices_mode}</span>'
+        f'<span class="mac-pill">Lookback: {manifest.get("lookback_days", 10)}d</span>'
+        '</div></div>'
     )
+    st.markdown(header_html, unsafe_allow_html=True)
 
     metrics = manifest.get("validation_metrics", {})
     m = metrics.get("model", {})
     b = metrics.get("naive_baseline", {})
     audit = manifest.get("cutoff_audit", {})
 
-    st.markdown(
-        f"""
-        <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-label">Tracked Assets</div><div class="kpi-val">{manifest.get('tickers_count', len(summary_df))}</div></div>
-          <div class="kpi-card"><div class="kpi-label">Ridge Dir. Accuracy</div><div class="kpi-val" style="color:#30D158;">{m.get('directional_accuracy', 0.0)*100:.1f}%</div></div>
-          <div class="kpi-card"><div class="kpi-label">Naive Baseline</div><div class="kpi-val">{b.get('directional_accuracy', 0.0)*100:.1f}%</div></div>
-          <div class="kpi-card"><div class="kpi-label">UTC Leakage Violations</div><div class="kpi-val" style="color:#0A84FF;">{audit.get('leakage_violations_detected', 0)}</div></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    kpi_html = (
+        '<div class="kpi-grid">'
+        f'<div class="kpi-card"><div class="kpi-label">Tracked Assets</div><div class="kpi-val">{manifest.get("tickers_count", len(summary_df))}</div></div>'
+        f'<div class="kpi-card"><div class="kpi-label">Ridge Dir. Accuracy</div><div class="kpi-val" style="color:#30D158;">{m.get("directional_accuracy", 0.0)*100:.1f}%</div></div>'
+        f'<div class="kpi-card"><div class="kpi-label">Naive Baseline</div><div class="kpi-val">{b.get("directional_accuracy", 0.0)*100:.1f}%</div></div>'
+        f'<div class="kpi-card"><div class="kpi-label">UTC Leakage Violations</div><div class="kpi-val" style="color:#0A84FF;">{audit.get("leakage_violations_detected", 0)}</div></div>'
+        '</div>'
     )
+    st.markdown(kpi_html, unsafe_allow_html=True)
 
     tab_hk, tab_kr, tab_detail, tab_val, tab_audit = st.tabs(
         ["HKEX Watchlist", "KRX Watchlist", "Ticker Inspector", "n+1 Validation", "UTC Audit"]
