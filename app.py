@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from typing import List
 
 import altair as alt
@@ -95,6 +96,12 @@ APPLE_CSS = """
     margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.07);
     font-size: 0.78rem; color: #AEAEB2;
   }
+  @media (max-width: 640px) {
+    .apple-glass-header { padding: 14px 16px; border-radius: 16px; }
+    .apple-title { font-size: 1.32rem; }
+    .stock-grid { grid-template-columns: 1fr auto; }
+    .stock-spark { display: none; }
+  }
   .news-card {
     background: rgba(28, 28, 30, 0.75);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -173,7 +180,7 @@ def _render_stock_cards(df: pd.DataFrame, panel_df: pd.DataFrame) -> None:
             '<div class="stock-card">'
             '<div class="stock-grid">'
             f'<div><div class="stock-ticker">{ticker}</div><div class="stock-name">{r["asset_name"]}</div></div>'
-            f'<div style="text-align:center;">{spark_svg}</div>'
+            f'<div class="stock-spark" style="text-align:center;">{spark_svg}</div>'
             f'<div style="text-align:right;"><div class="stock-price">{r["current_price"]:.2f}</div>'
             f'<span class="{chg_cls}">n+1 {pred_ret*100:+.2f}% ({pred_price:.2f})</span></div>'
             '</div>'
@@ -235,6 +242,20 @@ def _render_ticker_detail(ticker: str, summary_df: pd.DataFrame, panel_df: pd.Da
                     '</div>'
                 )
                 st.markdown(news_html, unsafe_allow_html=True)
+
+
+def _market_status_badge(exchange: str) -> str:
+    now_utc = datetime.now(timezone.utc)
+    if now_utc.weekday() >= 5:
+        return '<span class="mac-pill">Market Closed &middot; Review Mode</span>'
+    hhmm = now_utc.hour * 60 + now_utc.minute
+    if exchange == "HKEX":
+        is_open = (90 <= hhmm <= 240) or (300 <= hhmm <= 480)  # 01:30-04:00, 05:00-08:00 UTC
+    else:
+        is_open = 0 <= hhmm <= 390  # KRX: 00:00-06:30 UTC
+    if is_open:
+        return '<span class="live-badge"><span class="live-dot"></span>Market Open</span>'
+    return '<span class="mac-pill">Market Closed &middot; Review Mode</span>'
 
 
 def main() -> None:
@@ -309,12 +330,14 @@ def main() -> None:
     ]
 
     with tab_hk:
+        st.markdown(f'<div style="margin-bottom:10px;">{_market_status_badge("HKEX")}</div>', unsafe_allow_html=True)
         hk_df = summary_df[summary_df["exchange"] == "HKEX"]
         _render_stock_cards(hk_df, panel_df)
         with st.expander("Full HKEX Table"):
             st.dataframe(hk_df[[c for c in display_cols if c in hk_df.columns]], use_container_width=True, hide_index=True)
 
     with tab_kr:
+        st.markdown(f'<div style="margin-bottom:10px;">{_market_status_badge("KRX")}</div>', unsafe_allow_html=True)
         kr_df = summary_df[summary_df["exchange"] == "KRX"]
         _render_stock_cards(kr_df, panel_df)
         with st.expander("Full KRX Table"):
