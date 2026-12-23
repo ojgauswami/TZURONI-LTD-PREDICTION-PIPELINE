@@ -99,7 +99,12 @@ def _normalize_apify_items(
         likes = int(item.get("likes", item.get("upvotes", 0)) or 0)
         replies = int(item.get("replies", item.get("comments", 0)) or 0)
         reposts = int(item.get("forwards", item.get("shares", 0)) or 0)
-        engagement = max(1, 1 + likes + 2 * replies + 3 * reposts)
+        views = int(item.get("views", item.get("viewCount", 0)) or 0)
+        author_followers = int(item.get("authorFollowers", item.get("followers", 0)) or 0)
+        engagement = max(
+            1,
+            int(1 + likes + 2 * replies + 3 * reposts + 0.05 * views + 0.01 * author_followers),
+        )
 
         rows.append(
             {
@@ -110,6 +115,10 @@ def _normalize_apify_items(
                 "source_type": source_meta["source_type"],
                 "published_at_utc": ts.isoformat(),
                 "text": text[:500],
+                "likes": likes,
+                "reposts": reposts,
+                "views": views,
+                "author_followers": author_followers,
                 "engagement": engagement,
                 "sentiment": score_text_sentiment(text),
                 "is_fallback": False,

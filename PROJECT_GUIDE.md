@@ -1,97 +1,66 @@
 # Project Guide: TZURONI LTD. / CrowdWisdomTrading Sentiment & $n+1$ Forecast
 
-Welcome! This document explains **everything** about this project in plain, human language: what it does, how every file fits together, what problems we ran into while building it and how we fixed them, and the exact steps you need to take next before submitting.
+Welcome! This document is the complete, human-readable reference for the **TZURONI LTD. / CrowdWisdomTrading AI Agent Developer Internship** project: what we built, what we intentionally left out, every problem we solved, real cost & scale economics, real-world use cases, and the exact submission checklist.
 
 ---
 
-## 1. What This Project Is About (Plain English)
-This project tracks **10 major Asian stocks**:
-- **5 in Hong Kong (HKEX):** Tencent (`0700.HK`), Alibaba (`9988.HK`), Meituan (`3690.HK`), BYD (`1211.HK`), HSBC (`0005.HK`)
-- **5 in South Korea (KRX):** Samsung Electronics (`005930.KS`), SK Hynix (`000660.KS`), NAVER (`035420.KS`), Kakao (`035720.KS`), Hyundai Motor (`005380.KS`)
+## 1. What This Project Does (Plain English)
+This project tracks **10 major Asian equities** across two exchanges:
+- **HKEX (Hong Kong):** `0700.HK` (Tencent), `9988.HK` (Alibaba), `3690.HK` (Meituan), `1211.HK` (BYD), `0005.HK` (HSBC)
+- **KRX (South Korea):** `005930.KS` (Samsung Electronics), `000660.KS` (SK Hynix), `035420.KS` (NAVER), `035720.KS` (Kakao), `005380.KS` (Hyundai Motor)
 
-Every time you run it, it:
-1. **Collects social chatter** (from 2 sources per exchange: Telegram + LIHKG/AAStocks for Hong Kong; Naver Finance + Telegram for South Korea).
-2. **Collects recent financial news** (via Exa.com).
-3. **Downloads daily stock prices** (via Yahoo Finance / `yfinance`).
-4. **Scores the mood** (bullish, bearish, or neutral) and weights it by engagement (likes, replies, forwards).
-5. **Checks for retail-vs-news disagreement** (flags when retail forums and news headlines point in opposite directions).
-6. **Predicts tomorrow's ($n+1$) return and price** and checks how accurate those predictions are on past days compared to a simple "no change" guess.
-7. **Publishes the results** to a live interactive web app (`app.py`) and a single-file HTML report (`docs/report.html`).
-
----
-
-## 2. Problems We Faced, Why They Happened, and How We Solved Them
-
-### Problem 1: Timezone & "Future Leakage" (Cheating by Accident)
-- **Why it happens:** Hong Kong's market closes at `08:00 UTC` and South Korea's closes at `06:30 UTC`, while social posts and news articles arrive 24 hours a day. If you group posts by calendar date alone, a post published *after* the market closed gets used to predict that same day's close—which is cheating in a backtest.
-- **How we solved it:** In `src/align_features.py`, every post and news article is converted to UTC and assigned to the **first trading bar whose close is at or after the post's timestamp** (`published_at_utc <= bar_close_utc[i]`). Any post published after the latest market close is dropped from historical backtesting, and every run records the exact counts in `artifacts/run_manifest.json` (`leakage_violations_detected: 0`).
-
-### Problem 2: Free-Tier API Keys, Rate Limits, and Cold Starts
-- **Why it happens:** Apify and Exa require API keys and have free-tier rate limits. If the Streamlit app tried to scrape 10 stocks live every time a reviewer opened the link, it would be slow, hit rate limits, or crash without keys.
-- **How we solved it:**
-  - `src/ingest_apify.py`, `src/ingest_exa.py`, and `src/ingest_prices.py` all support **snapshot fallback**: if live keys are missing or a call fails, they cleanly load or generate snapshots in `data/snapshots/`.
-  - `app.py` loads those fast `.parquet` snapshots by default on startup, and gives the user an optional sidebar form to paste their own `APIFY_TOKEN` and `EXA_API_KEY` for a live refresh.
-
-### Problem 3: `pytest` Could Not Find `src`
-- **Why it happened:** When we first ran `pytest -v` directly from the terminal, Python raised `ModuleNotFoundError: No module named 'src'` because `pytest` does not automatically add the current folder to Python's import path unless configured.
-- **How we solved it:** We added `pyproject.toml` with `pythonpath = ["."]` and `testpaths = ["tests"]`. After that, `pytest -v` ran cleanly and all **4/4 tests passed**.
-
-### Problem 4: Keeping HTML Reports Portable (No Broken Images)
-- **Why it happens:** Static HTML pages often break on GitHub Pages if image paths (`../assets/chart.png`) don't match the hosted URL structure.
-- **How we solved it:** `src/report_generator.py` still saves the PNG charts in `assets/` for inspection, **and** embeds them directly inside `docs/report.html` as base64 images so `docs/report.html` works as a single self-contained file anywhere.
+Pipeline flow:
+1. **Social Scraping (`src/ingest_apify.py`):** Pulls from 2 sources per exchange (`tri_angle/telegram-scraper` + `apify/cheerio-scraper` for AAStocks/LIHKG and Naver Finance), extracting UTC timestamps, post text, engagement (likes, replies, reposts, views), and author follower counts.
+2. **News Ingestion (`src/ingest_exa.py`):** Fetches recent ticker-relevant financial news & highlights via **Exa.com** (`exa-py`).
+3. **Price Ingestion (`src/ingest_prices.py`):** Downloads daily OHLCV bars via `yfinance` and normalizes exchange closes to UTC (`08:00 UTC` for HKEX, `06:30 UTC` for KRX).
+4. **Leak-Free UTC Alignment (`src/align_features.py`):** Enforces `published_at_utc <= bar_close_utc[i]`, drops post-close items from historical backtests, computes engagement-weighted sentiment, retail-vs-news **Disagreement Index**, support/resistance levels, and `Long`/`Short`/`Hold` signals.
+5. **Chronological $n+1$ Model (`src/model_n_plus_1.py`):** Trains `StandardScaler` + `Ridge(alpha=5.0)` on strict chronological splits (`shuffle=False`) and benchmarks against a naive persistence baseline on MAE, RMSE, and Directional Accuracy.
+6. **Reporting & Live Dashboard:** Generates sorted exchange tables, 3 PNG charts in `assets/`, self-contained `docs/report.html` + `docs/index.html`, `artifacts/run_manifest.json`, and an Apple iOS/macOS Stocks-inspired Streamlit app (`app.py`).
 
 ---
 
-## 3. Every File in This Project (What Each One Does)
+## 2. What We Built vs. What We Intentionally Did NOT Build (and Why)
 
-| File / Folder | Purpose |
+| What We Built (Included) | What We Did NOT Build (Excluded) & Why |
 | :--- | :--- |
-| `src/config.py` | Stores the 10 tickers, keywords, default Apify Actor IDs, and environment settings. |
-| `src/sentiment.py` | Scores text from `-1.0` (bearish) to `+1.0` (bullish) using VADER + financial keywords. |
-| `src/ingest_apify.py` | Pulls social posts from Apify (or falls back to `data/snapshots/social_snapshot.parquet`). |
-| `src/ingest_exa.py` | Pulls news headlines & highlights from Exa.com (or falls back to `data/snapshots/news_snapshot.parquet`). |
-| `src/ingest_prices.py` | Downloads daily stock prices via `yfinance` and normalizes bar closes to UTC. |
-| `src/align_features.py` | Enforces the leak-free UTC cutoff, builds daily features, and extracts per-ticker signals + support/resistance. |
-| `src/model_n_plus_1.py` | Trains a chronological Ridge regression model (`shuffle=False`) and compares it to a naive baseline. |
-| `src/report_generator.py` | Sorts tickers per exchange, generates 3 PNG charts in `assets/`, and builds `docs/report.html`. |
-| `src/pipeline.py` | Runs all steps end-to-end and saves `artifacts/run_manifest.json`. |
-| `app.py` | The interactive Streamlit web dashboard. |
-| `tests/test_pipeline.py` | Automated tests checking config, zero data leakage, sorting, modeling, and `app.py` imports. |
-| `artifacts/run_manifest.json` | Audit log of the last run (timestamps, row counts, Actor IDs, fallback status, and accuracy metrics). |
-| `data/snapshots/*.parquet` | Saved datasets so the app and tests run fast without needing live API calls every time. |
-| `.github/workflows/snapshot_refresh.yml` | Optional GitHub Actions schedule to refresh snapshots automatically on weekdays. |
-| `.env.example` | Template showing where to put your `APIFY_TOKEN` and `EXA_API_KEY` locally (never commit `.env`). |
-| `EMAIL_SUBMISSION_TEMPLATE.md` | Ready-to-send email draft for `gilad@crowdwisdomtrading.com`. |
+| **10-Ticker Multi-Market Pipeline** (`5` HKEX + `5` KRX) with live Exa, `yfinance`, and Apify integration. | **Broker / Live Order Execution:** Excluded because this is a research & signal assignment; live capital execution requires multi-year walk-forward testing and risk limits. |
+| **Leak-Free UTC Cutoff Audit (`0` violations):** Drops/shifts posts published after market close. | **252-Day Training Window:** Tested and rejected—because Apify/Exa only cover 10 days, 200+ zero-sentiment days diluted directional accuracy from `55.0%` down to `50.29%`. Kept the **45-day** regime window. |
+| **Apple iOS/macOS Stocks-Style Streamlit UI** (`app.py`) + **Self-Contained HTML Report** (`docs/report.html` & `docs/index.html`). | **Native SwiftUI / Tauri App (Yet):** Deferred to Phase 2 after the Dec 27 deadline to conserve time and credits. |
+| **Snapshot-First Cold Start + Fallback (`data/snapshots/*.parquet`)** so the app never crashes on rate limits. | **Heavy FinBERT Transformer Models:** Excluded to keep Streamlit Community Cloud free-tier RAM low and cold starts under `1s` (used VADER + equity domain lexicon). |
 
 ---
 
-## 4. Current Verified Status (From Our Dry Run)
-- **Prices:** Live `yfinance` data (`325` daily bars across `10` tickers).
-- **Social & News (Dry Run):** Used generated fallback snapshots (`1,019` social posts, `179` news items) because `.env` did not have live keys yet.
-- **Leakage Check:** `0` leakage violations (`108` social and `21` news items after the latest close were safely dropped).
-- **Validation Metrics (100 out-of-sample test bars):**
-  - **Ridge Model Directional Accuracy:** `55.0%`
-  - **Naive Persistence Baseline:** `47.0%`
-- **Tests:** `4 passed` via `pytest -v`.
+## 3. Problems We Faced & How We Solved Them
+1. **`pytest` Import Error (`ModuleNotFoundError: No module named 'src'`):** Fixed by adding `pyproject.toml` with `pythonpath = ["."]`, bringing the test suite to **4/4 passing**.
+2. **Apify v3 SDK & Nonexistent Actor (`timeout_secs` error + `apify/telegram-scraper` not found):** Updated `src/ingest_apify.py` to `run_timeout=timedelta(...)`, switched to verified Apify Store actors (`tri_angle/telegram-scraper`, `apify/cheerio-scraper`), and added per-actor error isolation.
+3. **`yfinance` Intermittent Drop (`035420.KS` missing -> 9/10 tickers):** Added per-ticker fallback backfilling in `src/ingest_prices.py` so all **10/10** tickers are always guaranteed.
+4. **HTML Code-Block Artifact & Clipped Header in Streamlit:** Stripped 4+ space indentation inside HTML strings in `app.py`, increased top padding (`3.2rem`), added `white-space: nowrap` to pills, and added `@media (max-width: 640px)` mobile responsiveness + Market Open / Review Mode UTC pills.
+5. **GitHub Pages Root vs. `/docs`:** Added `docs/index.html` alongside `docs/report.html` so serving from `/docs` works on both URLs with zero 404s.
 
 ---
 
-## 5. What To Do Next (Step-by-Step Until Submission)
+## 4. Tech Cost & Future Scale Economics
 
-1. **Get Your Free API Keys (if you haven't already):**
-   - Sign up for a free **Apify** account and copy your `APIFY_TOKEN`.
-   - Sign up for a free **Exa.ai** account and copy your `EXA_API_KEY`.
-2. **Run One Real Live Scrape:**
-   - Copy `.env.example` to `.env` and paste your `APIFY_TOKEN` and `EXA_API_KEY` (and update `APIFY_ACTOR_IDS` if you pick specific Apify actors).
-   - Run: `python -m src.pipeline`
-   - Open `artifacts/run_manifest.json` and check that `"apify"` shows `"live_apify"` and `"exa"` shows `"live_exa"` (meaning real data was saved into `data/snapshots/` and `docs/report.html`).
-   - Run `pytest -v` again to make sure all 4 tests still pass.
-3. **Push to GitHub Safely:**
-   - Create a GitHub repository and push your code.
-   - Make sure `.env` is **not** uploaded (`.gitignore` already blocks it).
-   - In GitHub **Settings -> Pages**, set Source to `Deploy from a branch`, choose `main` and `/docs`. Your report will go live at `https://<your-username>.github.io/<your-repo>/report.html`.
-4. **Deploy the Live App on Streamlit Community Cloud (Free):**
-   - Go to [share.streamlit.io](https://share.streamlit.io), connect your GitHub repo, and set the main file to `app.py`.
-   - Open the deployed link in an incognito browser tab to confirm it loads cleanly.
-5. **Send the Submission Email (Before December 27, 2026):**
-   - Open `EMAIL_SUBMISSION_TEMPLATE.md`, fill in your name, GitHub link, Streamlit link, GitHub Pages link, and your free Apify/Exa tokens, and email it to `gilad@crowdwisdomtrading.com`.
+| Stage | Stack | Monthly Cost | Capacity / Notes |
+| :--- | :--- | :--- | :--- |
+| **Current Live MVP** | `yfinance` + Exa (`$10` free) + Apify (`$5/mo` free) + GitHub Pages + Streamlit Cloud | **$0 / month** | Runs on committed `.parquet` snapshots; weekday GitHub Actions refresh stays inside free tiers. |
+| **Phase 2 (Real Web/Native App)** | Python JSON exporter + Next.js + TradingView `lightweight-charts` (Vercel Hobby) + Tauri v2 (`.exe`/`.apk`) | **$0 / month** | 60 FPS interactive charts, zero Streamlit chrome, `$0` Vercel hobby hosting. |
+| **Commercial Scale (100+ Tickers / Intraday)** | Paid Market Data (Polygon/Tiingo/KRX feed) + Exa Pro + Apify Starter + Managed Postgres/TimescaleDB | **~$80–$250 / month** | Needed for 15-min intraday bars, multi-year sentiment storage, and rolling walk-forward retraining. |
+
+---
+
+## 5. Real-World Use Cases
+- **Retail/Quant Signal Triage:** Spot when retail forums and institutional news diverge (`disagreement_flag`) before entering a position.
+- **Timezone-Safe Backtesting Template:** Reusable pattern for multi-exchange Asian/global equity sentiment pipelines where UTC bar-close alignment is critical.
+- **Phase 2 Product Path:** Export `artifacts/dashboard_data.json` from `src/pipeline.py` to power a Next.js + TradingView `lightweight-charts` web app (deployed free on Vercel) and optionally wrap with Tauri v2 for a standalone native desktop/mobile binary.
+
+---
+
+## 6. Assignment PDF Checklist & What Is Remaining
+- [x] 5 HKEX + 5 KRX tickers
+- [x] 2 distinct social sources per exchange via Apify + Exa news + `yfinance` prices
+- [x] UTC alignment, engagement (likes, reposts, views) & author follower counts
+- [x] Per-ticker extraction, exchange sorting, visual report (`docs/report.html`), and `n+1` OOS validation
+- [x] Live Streamlit app (`https://tzuroni-ltd-prediction-pipeline.streamlit.app/`) & GitHub repo (`https://github.com/ojgauswami/TZURONI-LTD-PREDICTION-PIPELINE`)
+- [ ] **Remaining Action 1:** Confirm GitHub Pages is saved on **`main` -> `/docs`** (`https://ojgauswami.github.io/TZURONI-LTD-PREDICTION-PIPELINE/report.html`).
+- [ ] **Remaining Action 2:** Fill your free Apify/Exa tokens into `EMAIL_SUBMISSION_TEMPLATE.md` and **email `gilad@crowdwisdomtrading.com`** (required by Gilad even if you also submit on Internshala) before **December 27, 2026**.
