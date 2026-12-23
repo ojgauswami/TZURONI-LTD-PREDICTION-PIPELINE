@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-23T10:37:49.735374+00:00",
+  "generated_at_utc": "2026-12-23T11:10:16.318240+00:00",
   "lookback_days": 10,
   "tickers_count": 10,
   "utc_ranges": {
@@ -19,7 +19,7 @@
   },
   "ingestion": {
     "apify": {
-      "mode": "live_apify",
+      "mode": "cached_snapshot",
       "actors_used": {
         "hk_telegram": "tri_angle/telegram-scraper",
         "hk_forum": "apify/cheerio-scraper",
@@ -29,7 +29,7 @@
       "errors": []
     },
     "exa": {
-      "mode": "live_exa",
+      "mode": "cached_snapshot",
       "errors": []
     },
     "prices": {
