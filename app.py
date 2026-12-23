@@ -301,6 +301,9 @@ def main() -> None:
     apify_mode = ing.get("apify", {}).get("mode", "unknown")
     exa_mode = ing.get("exa", {}).get("mode", "unknown")
     prices_mode = ing.get("prices", {}).get("mode", "unknown")
+    if exa_mode == "cached_snapshot" and not news_df.empty and "is_fallback" in news_df.columns:
+        if not bool(news_df["is_fallback"].all()):
+            exa_mode = "live_exa_snapshot"
 
     header_html = (
         '<div class="apple-glass-header">'

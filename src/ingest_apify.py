@@ -29,9 +29,9 @@ def _build_actor_input(source_key: str, tickers: List[TickerSpec], since_utc: da
     queries = [kw for t in tickers for kw in t.keywords[:2]]
     if "telegram" in source_key:
         channels = (
-            ["hk_stocks_chat", "hsi_traders"]
+            ["bloomberg", "investingcom"]
             if source_key.startswith("hk")
-            else ["krx_equities", "kospi_alpha"]
+            else ["investingcom", "bloomberg"]
         )
         return {
             "profiles": channels,
