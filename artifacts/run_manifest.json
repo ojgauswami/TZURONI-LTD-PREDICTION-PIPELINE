@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-23T16:38:54.647913+00:00",
+  "generated_at_utc": "2026-12-23T17:23:37.018721+00:00",
   "lookback_days": 10,
   "tickers_count": 10,
   "utc_ranges": {
     "prices_min_utc": "2026-11-09T06:30:00+00:00",
     "prices_max_utc": "2026-12-22T08:00:00+00:00",
-    "social_min_utc": "2026-12-23T10:36:51.466000+00:00",
-    "social_max_utc": "2026-12-23T10:37:01.552000+00:00",
+    "social_min_utc": "2026-12-23T17:22:44.282000+00:00",
+    "social_max_utc": "2026-12-23T17:22:53.223000+00:00",
     "news_min_utc": "2026-12-13T23:50:00+00:00",
-    "news_max_utc": "2026-12-23T09:36:46+00:00"
+    "news_max_utc": "2026-12-24T00:00:00+00:00"
   },
   "row_counts": {
     "prices": 320,
@@ -19,7 +19,7 @@
   },
   "ingestion": {
     "apify": {
-      "mode": "cached_snapshot",
+      "mode": "live_apify",
       "actors_used": {
         "hk_telegram": "tri_angle/telegram-scraper",
         "hk_forum": "apify/cheerio-scraper",
@@ -29,7 +29,7 @@
       "errors": []
     },
     "exa": {
-      "mode": "cached_snapshot",
+      "mode": "live_exa",
       "errors": []
     },
     "prices": {
@@ -41,9 +41,9 @@
     "social_total": 5,
     "news_total": 50,
     "social_dropped_after_latest_close": 5,
-    "news_dropped_after_latest_close": 25,
+    "news_dropped_after_latest_close": 24,
     "social_shifted_to_next_bar": 0,
-    "news_shifted_to_next_bar": 13,
+    "news_shifted_to_next_bar": 15,
     "leakage_violations_detected": 0
   },
   "validation_metrics": {
