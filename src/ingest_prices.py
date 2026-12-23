@@ -117,6 +117,8 @@ def ingest_yfinance_prices(
             if isinstance(hist.columns, pd.MultiIndex):
                 hist.columns = [c[0] for c in hist.columns]
             for idx, row in hist.iterrows():
+                if pd.isna(row.get("Close")) or float(row["Close"]) <= 0:
+                    continue
                 bar_close = _normalize_bar_close_utc(pd.Timestamp(idx), spec.exchange)
                 rows.append(
                     {
@@ -124,11 +126,11 @@ def ingest_yfinance_prices(
                         "asset_name": spec.asset_name,
                         "exchange": spec.exchange,
                         "bar_close_utc": bar_close,
-                        "open": float(row["Open"]),
-                        "high": float(row["High"]),
-                        "low": float(row["Low"]),
+                        "open": float(row["Open"]) if pd.notna(row.get("Open")) else float(row["Close"]),
+                        "high": float(row["High"]) if pd.notna(row.get("High")) else float(row["Close"]),
+                        "low": float(row["Low"]) if pd.notna(row.get("Low")) else float(row["Close"]),
                         "close": float(row["Close"]),
-                        "volume": int(row["Volume"]),
+                        "volume": int(row["Volume"]) if pd.notna(row.get("Volume")) else 0,
                         "is_fallback": False,
                     }
                 )

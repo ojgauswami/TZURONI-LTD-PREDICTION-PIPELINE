@@ -242,13 +242,15 @@ def _render_ticker_detail(ticker: str, summary_df: pd.DataFrame, panel_df: pd.Da
         if not t_news.empty:
             st.markdown("#### Recent Exa News")
             for _, nr in t_news.iterrows():
-                s_val = float(nr.get("sentiment", 0.0))
+                s_val = float(nr.get("sentiment", 0.0) if pd.notna(nr.get("sentiment")) else 0.0)
                 s_cls = "chg-pos" if s_val >= 0.05 else "chg-neg" if s_val <= -0.05 else "sig-hold"
-                url = nr.get("url", "#")
+                raw_url = nr.get("url", "")
+                url = str(raw_url).strip() if pd.notna(raw_url) and str(raw_url).strip().startswith("http") else "#"
+                title = str(nr.get("title") or "News Article")
                 pub = str(nr.get("published_at_utc", ""))[:16]
                 news_html = (
                     '<div class="news-card">'
-                    f'<a class="news-title" href="{url}" target="_blank">{nr.get("title", "News Article")}</a>'
+                    f'<a class="news-title" href="{url}" target="_blank">{title}</a>'
                     f'<div class="news-meta">{pub} UTC &nbsp;&bull;&nbsp; <span class="{s_cls}">{s_val:+.2f}</span></div>'
                     '</div>'
                 )
@@ -291,6 +293,9 @@ def main() -> None:
             st.success("Refresh complete!")
 
     summary_df, manifest, panel_df, oos_df, news_df = _load_artifacts()
+    if summary_df.empty:
+        st.warning("No ticker summary data available. Click 'Run Live Refresh' in the sidebar.")
+        return
 
     ing = manifest.get("ingestion", {})
     apify_mode = ing.get("apify", {}).get("mode", "unknown")
