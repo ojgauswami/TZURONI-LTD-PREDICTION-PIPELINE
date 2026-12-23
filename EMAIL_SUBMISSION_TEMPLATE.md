@@ -14,8 +14,8 @@ The live Streamlit app defaults to committed snapshot artifacts in `data/snapsho
 
 - **APIFY_TOKEN:** `<paste-your-free-apify-token-here>`
 - **EXA_API_KEY:** `<paste-your-free-exa-api-key-here>`
-- **APIFY_ACTOR_IDS (optional override):**
-  `{"hk_telegram":"apify/telegram-scraper","hk_forum":"apify/web-scraper","kr_naver":"apify/web-scraper","kr_telegram":"apify/telegram-scraper"}`
+- **APIFY_ACTOR_IDS (used in `src/config.py`):**
+  `{"hk_telegram":"tri_angle/telegram-scraper","hk_forum":"apify/cheerio-scraper","kr_naver":"apify/cheerio-scraper","kr_telegram":"tri_angle/telegram-scraper"}`
 
 ### Key Highlights
 - **10 Tickers across HKEX & KRX** with 2 distinct social sources per exchange (Apify), Exa news highlights, and `yfinance` OHLCV bars normalized to UTC.

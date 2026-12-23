@@ -54,6 +54,7 @@ def train_and_evaluate_n_plus_1(
     for ticker, grp in df.groupby("ticker", sort=False):
         grp = grp.sort_values("bar_close_utc").reset_index(drop=True)
         labeled = grp.dropna(subset=["next_return", "next_close"]).copy()
+        labeled[FEATURE_COLS] = labeled[FEATURE_COLS].replace([np.inf, -np.inf], 0.0).fillna(0.0)
         if len(labeled) < 8:
             continue
 
@@ -93,7 +94,8 @@ def train_and_evaluate_n_plus_1(
             ]
         )
         full_model.fit(labeled[FEATURE_COLS], labeled["next_return"])
-        latest_bar = grp.iloc[[-1]]
+        latest_bar = grp.iloc[[-1]].copy()
+        latest_bar[FEATURE_COLS] = latest_bar[FEATURE_COLS].replace([np.inf, -np.inf], 0.0).fillna(0.0)
         latest_pred_ret = float(np.clip(full_model.predict(latest_bar[FEATURE_COLS])[0], -0.15, 0.15))
         latest_close = float(latest_bar["close"].iloc[0])
 
