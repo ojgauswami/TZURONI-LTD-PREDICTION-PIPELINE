@@ -267,6 +267,8 @@ def generate_reports(
 
     report_path = DOCS_DIR / "report.html"
     report_path.write_text(html_content, encoding="utf-8")
+    index_path = DOCS_DIR / "index.html"
+    index_path.write_text(html_content, encoding="utf-8")
 
     return {
         "report_html": str(report_path),

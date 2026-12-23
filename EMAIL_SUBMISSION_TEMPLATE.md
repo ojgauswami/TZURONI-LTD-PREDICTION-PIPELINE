@@ -6,7 +6,7 @@ Please find my submission for the TZURONI LTD. / CrowdWisdomTrading AI Agent Dev
 
 ### Links
 - **GitHub Repository:** https://github.com/ojgauswami/TZURONI-LTD-PREDICTION-PIPELINE
-- **Live Streamlit Demo:** https://<your-streamlit-app>.streamlit.app
+- **Live Streamlit Demo:** https://tzuroni-ltd-prediction-pipeline.streamlit.app/
 - **Static HTML Report (GitHub Pages):** https://ojgauswami.github.io/TZURONI-LTD-PREDICTION-PIPELINE/report.html
 
 ### Free-Tier API Tokens (for Live Refresh Verification)

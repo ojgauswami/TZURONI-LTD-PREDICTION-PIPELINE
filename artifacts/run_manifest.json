@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-23T11:10:16.318240+00:00",
+  "generated_at_utc": "2026-12-23T12:59:47.027003+00:00",
   "lookback_days": 10,
   "tickers_count": 10,
   "utc_ranges": {
@@ -33,8 +33,18 @@
       "errors": []
     },
     "prices": {
-      "mode": "yfinance_live",
-      "errors": []
+      "mode": "yfinance_live_partial_fallback",
+      "errors": [
+        "Empty yfinance history for 0700.HK",
+        "Empty yfinance history for 9988.HK",
+        "Empty yfinance history for 3690.HK",
+        "Empty yfinance history for 1211.HK",
+        "Empty yfinance history for 0005.HK",
+        "Empty yfinance history for 005930.KS",
+        "Empty yfinance history for 000660.KS",
+        "Empty yfinance history for 035420.KS",
+        "Backfilled missing yfinance tickers from fallback: ['0700.HK', '9988.HK', '3690.HK', '1211.HK', '0005.HK', '005930.KS', '000660.KS', '035420.KS']"
+      ]
     }
   },
   "cutoff_audit": {
