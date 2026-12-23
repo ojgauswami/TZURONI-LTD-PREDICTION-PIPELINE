@@ -24,7 +24,7 @@ APPLE_CSS = """
 <style>
   #MainMenu, footer { visibility: hidden; height: 0; }
   header[data-testid="stHeader"] { background: transparent !important; }
-  .block-container { padding-top: 3.2rem; padding-bottom: 2.5rem; max-width: 1240px; }
+  .block-container { padding: 3.0rem 1.5rem 2.5rem 1.5rem; max-width: 1320px; }
   html, body, [class*="css"] {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     font-variant-numeric: tabular-nums;
@@ -58,26 +58,27 @@ APPLE_CSS = """
     color: #D1D1D6; border-radius: 999px; padding: 4px 11px; font-size: 0.76rem; font-weight: 500;
   }
 
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
   .kpi-card {
     background: rgba(28, 28, 30, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px; padding: 15px 18px;
   }
-  .kpi-label { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: #8E8E93; margin-bottom: 5px; }
+  .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #8E8E93; margin-bottom: 5px; }
   .kpi-val { font-size: 1.55rem; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; }
 
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 14px; }
   .stock-card {
-    background: rgba(28, 28, 30, 0.90);
+    background: rgba(28, 28, 30, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 20px; padding: 16px 18px; margin-bottom: 12px;
-    transition: border-color 0.2s ease;
+    border-radius: 20px; padding: 16px 18px;
+    transition: border-color 0.2s ease, transform 0.15s ease;
   }
-  .stock-card:hover { border-color: rgba(10, 132, 255, 0.45); }
-  .stock-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; align-items: center; gap: 10px; }
-  .stock-ticker { font-size: 1.12rem; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em; }
-  .stock-name { font-size: 0.80rem; color: #8E8E93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stock-price { font-size: 1.15rem; font-weight: 700; color: #FFFFFF; text-align: right; }
+  .stock-card:hover { border-color: rgba(10, 132, 255, 0.45); transform: translateY(-1px); }
+  .stock-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+  .stock-ticker { font-size: 1.10rem; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em; }
+  .stock-name { font-size: 0.79rem; color: #8E8E93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stock-price { font-size: 1.12rem; font-weight: 700; color: #FFFFFF; text-align: right; }
   .chg-pos {
     display: inline-block; background: rgba(48, 209, 88, 0.16); color: #30D158;
     border-radius: 8px; padding: 2px 8px; font-size: 0.78rem; font-weight: 600;
@@ -97,10 +98,21 @@ APPLE_CSS = """
     font-size: 0.78rem; color: #AEAEB2;
   }
   @media (max-width: 640px) {
-    .apple-glass-header { padding: 14px 16px; border-radius: 16px; }
-    .apple-title { font-size: 1.32rem; }
-    .stock-grid { grid-template-columns: 1fr auto; }
+    .block-container { padding: 2.6rem 0.75rem 2rem 0.75rem !important; }
+    .apple-glass-header { padding: 14px 15px; border-radius: 16px; margin-bottom: 12px; }
+    .apple-title { font-size: 1.25rem; }
+    .apple-sub { font-size: 0.80rem; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi-card { padding: 11px 13px; border-radius: 14px; }
+    .kpi-val { font-size: 1.25rem; }
+    .cards-grid { grid-template-columns: 1fr; gap: 10px; }
+    .stock-card { padding: 13px 14px; border-radius: 16px; }
+    .stock-grid { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
     .stock-spark { display: none; }
+    .stock-ticker { font-size: 1.02rem; }
+    .stock-price { font-size: 1.04rem; }
+    .chg-pos, .chg-neg { font-size: 0.72rem; padding: 2px 6px; }
+    .stock-footer { font-size: 0.73rem; }
   }
   .news-card {
     background: rgba(28, 28, 30, 0.75);
@@ -158,8 +170,8 @@ def _svg_sparkline(closes: List[float], positive: bool, uid: str) -> str:
 
 
 def _render_stock_cards(df: pd.DataFrame, panel_df: pd.DataFrame) -> None:
-    cols = st.columns(2)
-    for idx, (_, r) in enumerate(df.iterrows()):
+    cards: List[str] = []
+    for _, r in df.iterrows():
         ticker = r["ticker"]
         pred_ret = float(r.get("predicted_n_plus_1_return", 0.0) or 0.0)
         pred_price = float(r.get("predicted_n_plus_1_price", r["current_price"]) or r["current_price"])
@@ -176,7 +188,7 @@ def _render_stock_cards(df: pd.DataFrame, panel_df: pd.DataFrame) -> None:
         sig_cls = "sig-long" if sig == "long" else "sig-short" if sig == "short" else "sig-hold"
         warn_html = "<span class='sig-warn'>Divergence</span>" if r.get("disagreement_flag") else ""
 
-        card_html = (
+        cards.append(
             '<div class="stock-card">'
             '<div class="stock-grid">'
             f'<div><div class="stock-ticker">{ticker}</div><div class="stock-name">{r["asset_name"]}</div></div>'
@@ -192,8 +204,7 @@ def _render_stock_cards(df: pd.DataFrame, panel_df: pd.DataFrame) -> None:
             f'S/R: <strong>{r["support_level"]:.1f}/{r["resistance_level"]:.1f}</strong></span>'
             '</div></div>'
         )
-        with cols[idx % 2]:
-            st.markdown(card_html, unsafe_allow_html=True)
+    st.markdown(f'<div class="cards-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
 def _render_ticker_detail(ticker: str, summary_df: pd.DataFrame, panel_df: pd.DataFrame, news_df: pd.DataFrame) -> None:
