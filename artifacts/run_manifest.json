@@ -1,25 +1,25 @@
 {
-  "generated_at_utc": "2026-12-23T17:23:37.018721+00:00",
+  "generated_at_utc": "2026-12-24T17:05:37.352717+00:00",
   "lookback_days": 10,
   "tickers_count": 10,
   "utc_ranges": {
     "prices_min_utc": "2026-11-09T06:30:00+00:00",
-    "prices_max_utc": "2026-12-22T08:00:00+00:00",
+    "prices_max_utc": "2026-12-23T08:00:00+00:00",
     "social_min_utc": "2026-12-23T17:22:44.282000+00:00",
     "social_max_utc": "2026-12-23T17:22:53.223000+00:00",
     "news_min_utc": "2026-12-13T23:50:00+00:00",
     "news_max_utc": "2026-12-24T00:00:00+00:00"
   },
   "row_counts": {
-    "prices": 320,
+    "prices": 330,
     "social": 5,
     "news": 50,
-    "panel": 320,
+    "panel": 330,
     "oos_test": 100
   },
   "ingestion": {
     "apify": {
-      "mode": "live_apify",
+      "mode": "cached_snapshot",
       "actors_used": {
         "hk_telegram": "tri_angle/telegram-scraper",
         "hk_forum": "apify/cheerio-scraper",
@@ -29,7 +29,7 @@
       "errors": []
     },
     "exa": {
-      "mode": "live_exa",
+      "mode": "cached_snapshot",
       "errors": []
     },
     "prices": {
@@ -41,68 +41,68 @@
     "social_total": 5,
     "news_total": 50,
     "social_dropped_after_latest_close": 5,
-    "news_dropped_after_latest_close": 24,
+    "news_dropped_after_latest_close": 3,
     "social_shifted_to_next_bar": 0,
-    "news_shifted_to_next_bar": 15,
+    "news_shifted_to_next_bar": 17,
     "leakage_violations_detected": 0
   },
   "validation_metrics": {
     "test_samples": 100,
     "model": {
-      "mae_price": 5759.9429,
-      "rmse_price": 16854.5221,
-      "mae_return": 0.022254,
-      "rmse_return": 0.032374,
-      "directional_accuracy": 0.59
+      "mae_price": 5621.4067,
+      "rmse_price": 16255.8255,
+      "mae_return": 0.024281,
+      "rmse_return": 0.034091,
+      "directional_accuracy": 0.55
     },
     "naive_baseline": {
-      "mae_price": 5579.375,
-      "rmse_price": 15992.6085,
-      "mae_return": 0.021001,
-      "rmse_return": 0.029849,
-      "directional_accuracy": 0.47
+      "mae_price": 5162.055,
+      "rmse_price": 15455.5817,
+      "mae_return": 0.021387,
+      "rmse_return": 0.030204,
+      "directional_accuracy": 0.48
     },
     "per_exchange": {
       "HKEX": {
         "test_samples": 50,
         "model": {
-          "mae_price": 1.9382,
-          "rmse_price": 2.7829,
-          "mae_return": 0.017303,
-          "rmse_return": 0.024142,
-          "directional_accuracy": 0.62
+          "mae_price": 2.4628,
+          "rmse_price": 3.9962,
+          "mae_return": 0.020619,
+          "rmse_return": 0.027734,
+          "directional_accuracy": 0.6
         },
         "naive_baseline": {
-          "mae_price": 1.75,
-          "rmse_price": 2.391,
-          "mae_return": 0.015891,
-          "rmse_return": 0.021058,
+          "mae_price": 2.11,
+          "rmse_price": 3.318,
+          "mae_return": 0.01757,
+          "rmse_return": 0.02277,
           "directional_accuracy": 0.48
         }
       },
       "KRX": {
         "test_samples": 50,
         "model": {
-          "mae_price": 11517.9476,
-          "rmse_price": 23835.8936,
-          "mae_return": 0.027205,
-          "rmse_return": 0.038901,
-          "directional_accuracy": 0.56
+          "mae_price": 11240.3506,
+          "rmse_price": 22989.2086,
+          "mae_return": 0.027944,
+          "rmse_return": 0.039437,
+          "directional_accuracy": 0.5
         },
         "naive_baseline": {
-          "mae_price": 11157.0,
-          "rmse_price": 22616.9638,
-          "mae_return": 0.026112,
-          "rmse_return": 0.036585,
-          "directional_accuracy": 0.46
+          "mae_price": 10322.0,
+          "rmse_price": 21857.493,
+          "mae_return": 0.025203,
+          "rmse_return": 0.036139,
+          "directional_accuracy": 0.48
         }
       }
     }
   },
   "reports": {
-    "report_html": "D:\\TZURONI LTDAI Agent Developmentinternship\\docs\\report.html",
-    "sentiment_chart": "D:\\TZURONI LTDAI Agent Developmentinternship\\assets\\sentiment_overview.png",
-    "disagreement_chart": "D:\\TZURONI LTDAI Agent Developmentinternship\\assets\\disagreement_and_signals.png",
-    "validation_chart": "D:\\TZURONI LTDAI Agent Developmentinternship\\assets\\n_plus_1_validation.png"
+    "report_html": "/home/runner/work/TZURONI-LTD-PREDICTION-PIPELINE/TZURONI-LTD-PREDICTION-PIPELINE/docs/report.html",
+    "sentiment_chart": "/home/runner/work/TZURONI-LTD-PREDICTION-PIPELINE/TZURONI-LTD-PREDICTION-PIPELINE/assets/sentiment_overview.png",
+    "disagreement_chart": "/home/runner/work/TZURONI-LTD-PREDICTION-PIPELINE/TZURONI-LTD-PREDICTION-PIPELINE/assets/disagreement_and_signals.png",
+    "validation_chart": "/home/runner/work/TZURONI-LTD-PREDICTION-PIPELINE/TZURONI-LTD-PREDICTION-PIPELINE/assets/n_plus_1_validation.png"
   }
 }
